@@ -1,0 +1,51 @@
+name: API examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekday mornings (UTC). A scheduled run is what turns this repo from
+    # documentation into a monitor: it notices when the published API stops
+    # matching its own examples.
+    - cron: '0 8 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  spec-coverage:
+    name: every documented path has an example
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      # Needs no credentials — the OpenAPI document is public.
+      - run: npm run coverage:spec
+
+  lifecycle:
+    name: lifecycle suite (live API)
+    runs-on: ubuntu-latest
+    # Never runs on a fork PR: secrets are not available there, and a suite that
+    # silently skips every test while reporting green is worse than no suite.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Require a key
+        env:
+          AGENT_TASK_API_KEY: ${{ secrets.AGENT_TASK_API_KEY }}
+        run: |
+          if [ -z "$AGENT_TASK_API_KEY" ]; then
+            echo "::error::AGENT_TASK_API_KEY is not set — the live suite would skip every test and report green."
+            echo "Add it under Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+      - name: Run the lifecycle examples
+        env:
+          AGENT_TASK_API_KEY: ${{ secrets.AGENT_TASK_API_KEY }}
+          AGENT_TASK_API_BASE: ${{ vars.AGENT_TASK_API_BASE }}
+          AGENT_TASK_SPACE_UUID: ${{ vars.AGENT_TASK_SPACE_UUID }}
+        run: npm test

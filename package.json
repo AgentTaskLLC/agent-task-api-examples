@@ -1,0 +1,23 @@
+{
+  "name": "agent-task-api-examples",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runnable lifecycle examples for the Agent Task public API — every documented endpoint, as an executable integration suite.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:watch": "node --test --watch",
+    "coverage:spec": "node scripts/spec-coverage.mjs"
+  },
+  "keywords": [
+    "agent-task",
+    "api",
+    "examples",
+    "integration-tests",
+    "openapi"
+  ],
+  "license": "UNLICENSED"
+}
